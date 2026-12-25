@@ -1,0 +1,51 @@
+{
+    "name": "kenny1911/doctrine-views-sync-bundle",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Kenny1911",
+            "email": "o-muzyka@mail.ru"
+        }
+    ],
+    "minimum-stability": "stable",
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "cs-fix": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer fix",
+        "cs-check": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer check",
+        "test": "testo",
+        "phpstan": [
+            "./tools/phpstan/vendor/bin/phpstan clear-result-cache",
+            "./tools/phpstan/vendor/bin/phpstan analyse --memory-limit=1G"
+        ],
+        "psalm": "./tools/psalm/vendor/bin/psalm --no-cache",
+        "composer-require-checker": "./tools/composer-require-checker/vendor/bin/composer-require-checker check",
+        "composer-unused": "./tools/composer-unused/vendor/bin/composer-unused",
+        "checks": [
+            "@cs-check",
+            "@test",
+            "@psalm",
+            "@composer-require-checker",
+            "@composer-unused"
+        ]
+    },
+    "autoload": {
+        "psr-4": {
+            "Kenny1911\\DoctrineViewsSyncBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kenny1911\\DoctrineViewsSyncBundle\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "8.1.* || 8.2.* || 8.3.* || 8.4.* || 8.5.* || 8.6.*",
+        "kenny1911/doctrine-views-sync": "^0.3"
+    },
+    "require-dev": {
+        "testo/testo": "^0.10.63"
+    }
+}
