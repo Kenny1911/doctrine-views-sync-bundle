@@ -3,7 +3,7 @@ name: Checks
 on:
   workflow_dispatch: ~
   push:
-    branches: ['master', '*.x']
+    branches: ['master', '[0-9]*.[0-9]*']
   pull_request: ~
 
 jobs:
