@@ -1,5 +1,7 @@
 # Doctrine Views Sync Bundle
 
+\[ English | [Русский](./README-RU.md) \]
+
 Symfony bundle for [kenny1911/doctrine-views-sync](https://github.com/Kenny1911/doctrine-views-sync).
 
 The bundle registers all console commands provided by `kenny1911/doctrine-views-sync` and builds a
