@@ -38,7 +38,7 @@ jobs:
           composer-options: --optimize-autoloader --working-dir=./tools/psalm
       # Checks
       - name: Checks
-        run: composer run checks
+        run: ci/check-multiply-versions.sh
 
 #  test:
 #    runs-on: ubuntu-latest

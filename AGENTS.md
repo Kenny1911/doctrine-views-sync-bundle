@@ -47,6 +47,8 @@ and registers all its console commands.
 - Tests: `composer test` (`vendor/bin/testo`).
 - All standard checks: `composer run checks` (cs-check → test → psalm --no-cache →
   composer-require-checker → composer-unused).
+- Package version matrix: `ci/check-multiply-versions.sh` (iterates Doctrine DBAL, Doctrine
+  Persistence, and Symfony component versions, running `composer run checks` for each combination).
 - Static analysis also configured: `composer run phpstan`.
 - CS fixer: `composer run cs-fix` / `composer run cs-check`.
 - `composer run psalm` / `composer run phpstan` use isolated tool installations under
