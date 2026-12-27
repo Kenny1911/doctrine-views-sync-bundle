@@ -7,7 +7,7 @@ use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
-return new Config()
+return (new Config())
     ->registerCustomFixers([
         new ClassVisibilityFixer(),
     ])
@@ -28,6 +28,7 @@ return new Config()
             'prefix' => 'data',
             'suffix' => '',
         ],
+        'declare_strict_types' => true,
     ])
     ->setRiskyAllowed(true)
     ->setUnsupportedPhpVersionAllowed(true)
