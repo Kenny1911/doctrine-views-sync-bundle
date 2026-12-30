@@ -9,6 +9,7 @@ use Kenny1911\DoctrineViewsSync\Console\ViewsInfoCommand;
 use Kenny1911\DoctrineViewsSync\Console\ViewsListCommand;
 use Kenny1911\DoctrineViewsSync\Console\ViewsSyncCommand;
 use Kenny1911\DoctrineViewsSync\Console\ViewsTreeCommand;
+use Kenny1911\DoctrineViewsSync\Metadata\TableMetadataStorage;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\ChainViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsSyncFactory;
 use Kenny1911\DoctrineViewsSyncBundle\Locator\MetadataStorageLocator;
@@ -27,6 +28,8 @@ final class DoctrineViewsSyncExtension extends Extension
 {
     public const SERVICE_FACTORY = 'doctrine.views_sync.factory';
     public const SERVICE_VIEWS_PROVIDER_LOCATOR = 'doctrine.views_sync.views_provider_locator';
+    public const SERVICE_METADATA_STORAGE_TAG = 'doctrine.views_sync.metadata_storage';
+    public const SERVICE_METADATA_STORAGE_PREFIX = 'doctrine.views_sync.metadata_storage.';
     public const SERVICE_METADATA_STORAGE_LOCATOR = 'doctrine.views_sync.metadata_storage_locator';
     public const SERVICE_DEFAULT_VIEWS_PROVIDER = 'doctrine.views_sync.default_views_provider';
 
@@ -56,7 +59,22 @@ final class DoctrineViewsSyncExtension extends Extension
         /** @var array{doctrine: string, metadata_table: string} $config */
         $config = $this->processConfiguration($configuration, $configs);
 
-        $container->setParameter(self::PARAM_METADATA_TABLE, $config['metadata_table']);
+        $tables = $config['metadata_table'];
+        $container->setParameter(self::PARAM_METADATA_TABLE, $tables);
+        $connections = $container->getParameter('doctrine.connections');
+
+        foreach ($tables as $connectionName => $tableName) {
+            if (!isset($connections[$connectionName])) {
+                throw new \LogicException("Can not set doctrine views sync metadata table for connection '${connectionName}'.");
+            }
+
+            $container->register(self::SERVICE_METADATA_STORAGE_PREFIX.$connectionName, TableMetadataStorage::class)
+                ->setArguments([
+                    new Reference($connections[$connectionName]),
+                    $tableName,
+                ])
+                ->addTag(self::SERVICE_METADATA_STORAGE_TAG, ['connection' => $connectionName]);
+        }
 
         $container->setDefinition(
             self::SERVICE_DEFAULT_VIEWS_PROVIDER,
