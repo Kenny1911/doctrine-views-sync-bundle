@@ -59,22 +59,9 @@ final class DoctrineViewsSyncExtension extends Extension
         /** @var array{doctrine: string, metadata_table: string} $config */
         $config = $this->processConfiguration($configuration, $configs);
 
-        $tables = $config['metadata_table'];
-        $container->setParameter(self::PARAM_METADATA_TABLE, $tables);
-        $connections = $container->getParameter('doctrine.connections');
+        $container->setParameter(self::PARAM_METADATA_TABLE, $config['metadata_table']);
 
-        foreach ($tables as $connectionName => $tableName) {
-            if (!isset($connections[$connectionName])) {
-                throw new \LogicException("Can not set doctrine views sync metadata table for connection '${connectionName}'.");
-            }
-
-            $container->register(self::SERVICE_METADATA_STORAGE_PREFIX.$connectionName, TableMetadataStorage::class)
-                ->setArguments([
-                    new Reference($connections[$connectionName]),
-                    $tableName,
-                ])
-                ->addTag(self::SERVICE_METADATA_STORAGE_TAG, ['connection' => $connectionName]);
-        }
+        $this->registerMetadataStorageServices($container);
 
         $container->setDefinition(
             self::SERVICE_DEFAULT_VIEWS_PROVIDER,
@@ -119,6 +106,25 @@ final class DoctrineViewsSyncExtension extends Extension
                 ]),
             );
             $container->getDefinition($command)->addTag('console.command');
+        }
+    }
+
+    private function registerMetadataStorageServices(ContainerBuilder $container): void
+    {
+        $connections = $container->getParameter('doctrine.connections');
+        $tables = $container->getParameter(self::PARAM_METADATA_TABLE);
+
+        foreach ($tables as $connectionName => $tableName) {
+            if (!isset($connections[$connectionName])) {
+                throw new \LogicException("Can not set doctrine views sync metadata table for connection '${connectionName}'.");
+            }
+
+            $container->register(self::SERVICE_METADATA_STORAGE_PREFIX.$connectionName, TableMetadataStorage::class)
+                ->setArguments([
+                    new Reference($connections[$connectionName]),
+                    $tableName,
+                ])
+                ->addTag(self::SERVICE_METADATA_STORAGE_TAG, ['connection' => $connectionName]);
         }
     }
 }
