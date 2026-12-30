@@ -690,10 +690,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Default: false
  *     },
  * }
- * @psalm-type DoctrineViewsSyncConfig = array{
- *     doctrine?: scalar|Param|null, // Service ID of Doctrine connection registry or manager registry. // Default: "doctrine"
- *     metadata_table?: scalar|Param|null, // Name of the table used by the default metadata storage. // Default: "doctrine_views_sync_metadata"
- * }
  * @psalm-type DoctrineConfig = array{
  *     dbal?: array{
  *         default_connection?: scalar|Param|null,
@@ -930,28 +926,40 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ...<string, mixed>
  *     },
  * }
+ * @psalm-type DoctrineViewsSyncConfig = array{
+ *     doctrine?: scalar|Param|null, // Service ID of Doctrine connection registry or manager registry. // Default: "doctrine"
+ *     metadata_table?: Param|string|array<scalar|Param|null>,
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
  *     services?: ServicesConfig,
  *     framework?: FrameworkConfig,
- *     doctrine_views_sync?: DoctrineViewsSyncConfig,
  *     doctrine?: DoctrineConfig,
+ *     doctrine_views_sync?: DoctrineViewsSyncConfig,
+ *     "when@dev"?: array{
+ *         imports?: ImportsConfig,
+ *         parameters?: ParametersConfig,
+ *         services?: ServicesConfig,
+ *         framework?: FrameworkConfig,
+ *         doctrine?: DoctrineConfig,
+ *         doctrine_views_sync?: DoctrineViewsSyncConfig,
+ *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
  *         services?: ServicesConfig,
  *         framework?: FrameworkConfig,
- *         doctrine_views_sync?: DoctrineViewsSyncConfig,
  *         doctrine?: DoctrineConfig,
+ *         doctrine_views_sync?: DoctrineViewsSyncConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
  *         services?: ServicesConfig,
  *         framework?: FrameworkConfig,
- *         doctrine_views_sync?: DoctrineViewsSyncConfig,
  *         doctrine?: DoctrineConfig,
+ *         doctrine_views_sync?: DoctrineViewsSyncConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
@@ -1035,6 +1043,7 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  *     deprecated?: array{package:string, version:string, message?:string},
  * }
  * @psalm-type RoutesConfig = array{
+ *     "when@dev"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@prod"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     ...<string, RouteConfig|ImportConfig|AliasConfig>

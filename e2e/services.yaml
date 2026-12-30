@@ -32,17 +32,17 @@ doctrine:
 
 doctrine_views_sync:
   doctrine: doctrine
-  metadata_table: e2e_views_metadata
+  metadata_table:
+    default: e2e_views_metadata
+    secondary: e2e_views_secondary_metadata
 
 services:
     E2E\UsersViewsProvider:
         arguments:
             $entityManager: '@doctrine.orm.default_entity_manager'
-        tags:
-            - doctrine.views_provider
+        autoconfigure: true
 
     E2E\SecondaryViewsProvider:
         arguments:
             $entityManager: '@doctrine.orm.secondary_entity_manager'
-        tags:
-            - { name: doctrine.views_provider, connection: secondary }
+        autoconfigure: true

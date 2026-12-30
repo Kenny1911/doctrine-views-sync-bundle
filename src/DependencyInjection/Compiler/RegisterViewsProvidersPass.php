@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSyncBundle\DependencyInjection\Compiler;
 
+use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\ChainViewsProvider;
+use Kenny1911\DoctrineViewsSyncBundle\Attribute\ViewsProviderConnection;
 use Kenny1911\DoctrineViewsSyncBundle\DependencyInjection\DoctrineViewsSyncExtension;
 use Kenny1911\DoctrineViewsSyncBundle\DoctrineViewsSyncBundle;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
@@ -22,6 +24,49 @@ final class RegisterViewsProvidersPass implements CompilerPassInterface
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
+        /** @var array<non-empty-string, list<non-empty-string>> $viewsProvidersByConnection */
+        $viewsProvidersByConnection = [];
+
+        foreach ($container->findTaggedServiceIds('_'.DoctrineViewsSyncExtension::SERVICE_VIEWS_PROVIDER_TAG) as $serviceId => $_) {
+            $service = $container->findDefinition($serviceId);
+            $service->clearTag('_'.DoctrineViewsSyncExtension::SERVICE_VIEWS_PROVIDER_TAG);
+            $serviceClass = $service->getClass();
+
+            if (null === $serviceClass || !class_exists($serviceClass)) {
+                continue;
+            }
+
+            if (!is_subclass_of($serviceClass, ViewsProvider::class, true)) {
+                continue;
+            }
+
+            $refMethod = new \ReflectionMethod($serviceClass, 'getViews');
+            $refAttributes = $refMethod->getAttributes(ViewsProviderConnection::class);
+
+            if (!isset($refAttributes[0])) {
+                $connectionName = (string) $container->getParameter('doctrine.default_connection');
+            } else {
+                $connectionName = $refAttributes[0]->newInstance()->name;
+            }
+
+            $viewsProvidersByConnection[$connectionName][] = $serviceId;
+//
+//            //$service->addTag(self::SERVICE_VIEWS_PROVIDER_TAG, ['connection' => $connectionName]);
+//            $service->addTag(self::SERVICE_VIEWS_PROVIDER_TAG.'.'.$connectionName);
+        }
+
+        foreach ($viewsProvidersByConnection as $connectionName => $serviceIds) {
+            $container->register(DoctrineViewsSyncExtension::SERVICE_VIEWS_PROVIDER_PREFIX.$connectionName, ChainViewsProvider::class)
+                ->setArguments([
+                    new IteratorArgument(array_map(static fn(string $serviceId) => new Reference($serviceId), $serviceIds))
+                ])
+                ->addTag(DoctrineViewsSyncExtension::SERVICE_VIEWS_PROVIDER_TAG, ['connection' => $connectionName])
+            ;
+        }
+
+
+
+
         if (
             !$container->hasDefinition(DoctrineViewsSyncExtension::SERVICE_DEFAULT_VIEWS_PROVIDER)
             || !$container->hasDefinition(DoctrineViewsSyncExtension::SERVICE_VIEWS_PROVIDER_LOCATOR)

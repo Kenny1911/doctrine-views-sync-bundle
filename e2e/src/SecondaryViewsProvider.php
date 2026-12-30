@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use E2E\Entity\User;
 use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider;
+use Kenny1911\DoctrineViewsSyncBundle\Attribute\ViewsProviderConnection;
 
 final class SecondaryViewsProvider implements ViewsProvider
 {
@@ -15,6 +16,7 @@ final class SecondaryViewsProvider implements ViewsProvider
         private readonly EntityManagerInterface $entityManager,
     ) {}
 
+    #[ViewsProviderConnection('secondary')]
     #[\Override]
     public function getViews(): iterable
     {

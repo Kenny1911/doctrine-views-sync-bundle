@@ -10,8 +10,10 @@ use Kenny1911\DoctrineViewsSync\Console\ViewsListCommand;
 use Kenny1911\DoctrineViewsSync\Console\ViewsSyncCommand;
 use Kenny1911\DoctrineViewsSync\Console\ViewsTreeCommand;
 use Kenny1911\DoctrineViewsSync\Metadata\TableMetadataStorage;
+use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\ChainViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsSyncFactory;
+use Kenny1911\DoctrineViewsSyncBundle\Attribute\ViewsProviderConnection;
 use Kenny1911\DoctrineViewsSyncBundle\Locator\MetadataStorageLocator;
 use Kenny1911\DoctrineViewsSyncBundle\Locator\ViewsProviderLocator;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
@@ -27,6 +29,8 @@ use Symfony\Component\DependencyInjection\Reference;
 final class DoctrineViewsSyncExtension extends Extension
 {
     public const SERVICE_FACTORY = 'doctrine.views_sync.factory';
+    public const SERVICE_VIEWS_PROVIDER_PREFIX = 'doctrine.views_sync.views_provider.';
+    public const SERVICE_VIEWS_PROVIDER_TAG = 'doctrine.views_sync.views_provider';
     public const SERVICE_VIEWS_PROVIDER_LOCATOR = 'doctrine.views_sync.views_provider_locator';
     public const SERVICE_METADATA_STORAGE_TAG = 'doctrine.views_sync.metadata_storage';
     public const SERVICE_METADATA_STORAGE_PREFIX = 'doctrine.views_sync.metadata_storage.';
@@ -62,6 +66,7 @@ final class DoctrineViewsSyncExtension extends Extension
         $container->setParameter(self::PARAM_METADATA_TABLE, $config['metadata_table']);
 
         $this->registerMetadataStorageServices($container);
+        $this->registerViewsProviders($container);
 
         $container->setDefinition(
             self::SERVICE_DEFAULT_VIEWS_PROVIDER,
@@ -115,6 +120,8 @@ final class DoctrineViewsSyncExtension extends Extension
         $tables = $container->getParameter(self::PARAM_METADATA_TABLE);
 
         foreach ($tables as $connectionName => $tableName) {
+            $connectionName = $container->getParameterBag()->resolveValue($connectionName);
+
             if (!isset($connections[$connectionName])) {
                 throw new \LogicException("Can not set doctrine views sync metadata table for connection '${connectionName}'.");
             }
@@ -126,5 +133,48 @@ final class DoctrineViewsSyncExtension extends Extension
                 ])
                 ->addTag(self::SERVICE_METADATA_STORAGE_TAG, ['connection' => $connectionName]);
         }
+    }
+
+    private function registerViewsProviders(ContainerBuilder $container): void
+    {
+        /** @var array<non-empty-string, list<non-empty-string>> $viewsProvidersByConnection */
+        $viewsProvidersByConnection = [];
+
+        foreach ($container->findTaggedServiceIds('_'.self::SERVICE_VIEWS_PROVIDER_TAG) as $serviceId => $_) {
+            var_dump($serviceId);
+            /*$service = $container->findDefinition($serviceId);
+            $serviceClass = $service->getClass();
+
+            if (null === $serviceClass || !class_exists($serviceClass)) {
+                continue;
+            }
+
+            if (!is_subclass_of($serviceClass, ViewsProvider::class, true)) {
+                continue;
+            }
+
+            $refMethod = new \ReflectionMethod($serviceClass, 'getViews');
+            $refAttributes = $refMethod->getAttributes(ViewsProviderConnection::class);
+
+            if (!isset($refAttributes[0])) {
+                $connectionName = (string) $container->getParameter('doctrine.default_connection');
+            } else {
+                $connectionName = $refAttributes[0]->newInstance()->name;
+            }
+
+            $viewsProvidersByConnection[$connectionName][] = $serviceId;*/
+//
+//            //$service->addTag(self::SERVICE_VIEWS_PROVIDER_TAG, ['connection' => $connectionName]);
+//            $service->addTag(self::SERVICE_VIEWS_PROVIDER_TAG.'.'.$connectionName);
+        }
+
+//        foreach ($viewsProvidersByConnection as $connectionName => $serviceIds) {
+//            $container->register(self::SERVICE_VIEWS_PROVIDER_PREFIX.$connectionName, ChainViewsProvider::class)
+//                ->setArguments([
+//                    new IteratorArgument(array_map(static fn(string $serviceId) => new Reference($serviceId), $serviceIds))
+//                ])
+//                ->addTag(self::SERVICE_VIEWS_PROVIDER_TAG, ['connection' => $connectionName])
+//            ;
+//        }
     }
 }
